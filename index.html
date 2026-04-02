@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agendrix — Calculateur Paie</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Rubik:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --primary-25: #F1F7F7;
+    --primary-50: #E4EFEF;
+    --primary-100: #DAE6E6;
+    --primary-200: #80AEB1;
+    --primary-400: #488C91;
+    --primary-500: #0F6973;
+    --secondary-25: #FDF6F4;
+    --secondary-50: #FDEBE8;
+    --secondary-100: #FBE2DD;
+    --secondary-200: #FBD8D1;
+    --secondary-300: #F9C6BA;
+    --secondary-400: #F6AE9C;
+    --secondary-500: #F4A08C;
+    --charcoal: #3C3F42;
+    --font-primary: 'Montserrat', sans-serif;
+    --font-data: 'Rubik', sans-serif;
+    --radius-xs: 12px;
+    --radius-sm: 32px;
+    --radius-md: 32px;
+    --radius-lg: 40px;
+  }
+
+  body {
+    font-family: var(--font-primary);
+    background: linear-gradient(135deg, var(--primary-25) 0%, var(--secondary-25) 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    color: var(--charcoal);
+  }
+
+  .card {
+    background: white;
+    border-radius: var(--radius-lg);
+    max-width: 560px;
+    width: 100%;
+    padding: 48px 40px;
+    box-shadow: 0 4px 24px rgba(15, 105, 115, 0.08), 0 1px 4px rgba(15, 105, 115, 0.04);
+  }
+
+  .badge {
+    display: inline-block;
+    background: var(--secondary-50);
+    color: var(--secondary-500);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: var(--radius-xs);
+    margin-bottom: 16px;
+  }
+
+  h2 {
+    font-family: var(--font-primary);
+    font-weight: 700;
+    font-size: 28px;
+    color: var(--primary-500);
+    margin-bottom: 8px;
+  }
+
+  .subtitle {
+    font-size: 14px;
+    color: var(--primary-200);
+    margin-bottom: 36px;
+    font-weight: 400;
+  }
+
+  .control-group {
+    margin-bottom: 32px;
+  }
+
+  .control-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 12px;
+  }
+
+  .control-label span {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--charcoal);
+  }
+
+  .control-label .value {
+    font-family: var(--font-data);
+    font-weight: 500;
+    font-size: 20px;
+    color: var(--primary-500);
+  }
+
+  /* Slider */
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 8px;
+    background: linear-gradient(to right, var(--primary-500) 0%, var(--primary-500) var(--progress), var(--primary-100) var(--progress), var(--primary-100) 100%);
+    border-radius: 4px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: white;
+    border: 3px solid var(--primary-500);
+    box-shadow: 0 2px 8px rgba(15, 105, 115, 0.2);
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.12);
+    box-shadow: 0 3px 12px rgba(15, 105, 115, 0.3);
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: white;
+    border: 3px solid var(--primary-500);
+    box-shadow: 0 2px 8px rgba(15, 105, 115, 0.2);
+    cursor: pointer;
+  }
+
+  .slider-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--primary-200);
+    font-weight: 500;
+  }
+
+  /* Frequency selector */
+  .freq-options {
+    display: flex;
+    gap: 8px;
+  }
+
+  .freq-btn {
+    flex: 1;
+    padding: 12px 8px;
+    border: 2px solid var(--primary-100);
+    border-radius: var(--radius-xs);
+    background: white;
+    font-family: var(--font-primary);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--primary-400);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s ease;
+  }
+
+  .freq-btn:hover {
+    border-color: var(--primary-200);
+    background: var(--primary-25);
+  }
+
+  .freq-btn.active {
+    border-color: var(--primary-500);
+    background: var(--primary-500);
+    color: white;
+    font-weight: 600;
+  }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: var(--primary-50);
+    margin: 32px 0;
+  }
+
+  /* Price display */
+  .price-section {
+    text-align: center;
+    padding: 32px 0 8px;
+  }
+
+  .price-main {
+    font-family: var(--font-data);
+    font-weight: 500;
+    font-size: 56px;
+    color: var(--primary-500);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .price-main .currency {
+    font-size: 28px;
+    vertical-align: top;
+    position: relative;
+    top: 8px;
+    margin-right: 2px;
+  }
+
+  .price-main .period {
+    font-size: 20px;
+    color: var(--primary-200);
+    font-weight: 400;
+  }
+
+  .price-per-emp {
+    font-family: var(--font-data);
+    font-size: 15px;
+    color: var(--primary-400);
+    margin-top: 8px;
+    font-weight: 400;
+  }
+
+  /* Launch price */
+  .launch-banner {
+    background: linear-gradient(135deg, var(--secondary-25) 0%, var(--secondary-50) 100%);
+    border-radius: var(--radius-xs);
+    padding: 20px 24px;
+    margin-top: 24px;
+    text-align: center;
+  }
+
+  .launch-badge {
+    display: inline-block;
+    background: var(--secondary-500);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+  }
+
+  .launch-price {
+    font-family: var(--font-data);
+    font-weight: 500;
+    font-size: 32px;
+    color: var(--secondary-500);
+    line-height: 1.2;
+  }
+
+  .launch-price .currency {
+    font-size: 18px;
+    vertical-align: top;
+    position: relative;
+    top: 4px;
+  }
+
+  .launch-price .period {
+    font-size: 15px;
+    color: var(--secondary-300);
+    font-weight: 400;
+  }
+
+  .launch-detail {
+    font-size: 12px;
+    color: var(--secondary-400);
+    margin-top: 6px;
+  }
+
+  /* Comparison */
+  .comparison {
+    margin-top: 24px;
+    padding: 16px 20px;
+    background: var(--primary-25);
+    border-radius: var(--radius-xs);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .comparison-label {
+    font-size: 13px;
+    color: var(--primary-400);
+    font-weight: 500;
+  }
+
+  .comparison-value {
+    font-family: var(--font-data);
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .comparison-value.cheaper {
+    color: var(--primary-500);
+  }
+
+  .comparison-value.pricier {
+    color: var(--secondary-500);
+  }
+
+  .footnote {
+    text-align: center;
+    font-size: 11px;
+    color: var(--primary-200);
+    margin-top: 20px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="badge">+ Module</div>
+  <h2>Paie.</h2>
+  <p class="subtitle">Ajoutez la paie à votre abonnement Agendrix.</p>
+
+  <!-- Slider: Nb employés -->
+  <div class="control-group">
+    <div class="control-label">
+      <span>Nombre d'employés</span>
+      <span class="value" id="emp-display">21</span>
+    </div>
+    <input type="range" id="emp-slider" min="1" max="150" value="21" style="--progress: 13.4%">
+    <div class="slider-labels">
+      <span>1</span>
+      <span>50</span>
+      <span>100</span>
+      <span>150</span>
+    </div>
+  </div>
+
+  <!-- Frequency -->
+  <div class="control-group">
+    <div class="control-label">
+      <span>Fréquence de paie</span>
+    </div>
+    <div class="freq-options">
+      <button class="freq-btn" data-freq="12" onclick="setFreq(this)">Mensuel</button>
+      <button class="freq-btn active" data-freq="26" onclick="setFreq(this)">Aux 2 sem.</button>
+      <button class="freq-btn" data-freq="52" onclick="setFreq(this)">Hebdomadaire</button>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Price -->
+  <div class="price-section">
+    <div class="price-main">
+      <span class="currency">$</span><span id="price-total">135</span><span class="period"> /mois</span>
+    </div>
+    <div class="price-per-emp">soit <span id="price-per-emp">6,45</span> $ par employé par mois</div>
+  </div>
+
+  <!-- Launch banner -->
+  <div class="launch-banner">
+    <div class="launch-badge">Prix de lancement</div>
+    <div style="display: flex; justify-content: space-around; align-items: center; gap: 16px; margin-top: 8px;">
+      <div style="text-align: center; flex: 1;">
+        <div style="font-size: 12px; font-weight: 600; color: var(--primary-400); margin-bottom: 4px;">Mensuel — 20 % off</div>
+        <div class="launch-price" style="font-size: 28px;">
+          <span class="currency" style="font-size: 16px;">$</span><span id="launch-monthly">108</span><span class="period"> /mois</span>
+        </div>
+      </div>
+      <div style="width: 1px; height: 48px; background: var(--secondary-200);"></div>
+      <div style="text-align: center; flex: 1;">
+        <div style="font-size: 12px; font-weight: 600; color: var(--secondary-500); margin-bottom: 4px;">Annuel — 35 % off ★</div>
+        <div class="launch-price" style="font-size: 28px;">
+          <span class="currency" style="font-size: 16px;">$</span><span id="launch-annual">88</span><span class="period"> /mois</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Comparison -->
+  <div class="comparison">
+    <span class="comparison-label">vs Employeur D (Desjardins)</span>
+    <span class="comparison-value cheaper" id="comparison-text">20 % moins cher</span>
+  </div>
+
+  <p class="footnote">
+    Prix mensuel estimé basé sur votre fréquence de paie.<br>
+    La facture reflète le nombre réel de paies traitées dans le mois.
+  </p>
+</div>
+
+<script>
+  const BASE_FEE = 10;
+  const PER_EMP_T1 = 2.50;
+  const PER_EMP_T2 = 2.00;
+  const THRESHOLD = 50;
+  const NMBR_COST = 1.125;
+  const DISCOUNT_MONTHLY = 0.20;
+  const DISCOUNT_ANNUAL = 0.35;
+
+  function agxPerRun(emp) {
+    if (emp <= THRESHOLD) {
+      return BASE_FEE + PER_EMP_T1 * emp;
+    } else {
+      return BASE_FEE + PER_EMP_T1 * THRESHOLD + PER_EMP_T2 * (emp - THRESHOLD);
+    }
+  }
+
+  // Employeur D Standard calculation
+  function empDMonthly(n) {
+    const rec = (21.50 + 11.14 + 1.74*n + 0.14*n) * 26;
+    const ann = 24.40 + 24.40 + 39.70 + 3.14*n;
+    return (rec + ann) / 12;
+  }
+
+  let currentFreq = 26;
+
+  function setFreq(btn) {
+    document.querySelectorAll('.freq-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFreq = parseInt(btn.dataset.freq);
+    update();
+  }
+
+  function update() {
+    const emp = parseInt(document.getElementById('emp-slider').value);
+    const runsPerMonth = currentFreq / 12;
+    const perRun = agxPerRun(emp);
+    const monthlyPrice = perRun * runsPerMonth;
+    const launchMonthly = monthlyPrice * (1 - DISCOUNT_MONTHLY);
+    const launchAnnual = monthlyPrice * (1 - DISCOUNT_ANNUAL);
+    const perEmpMonth = monthlyPrice / emp;
+    const empD = empDMonthly(emp);
+    const empDPerEmp = empD / emp;
+    const delta = ((perEmpMonth - empDPerEmp) / empDPerEmp) * 100;
+
+    // Update slider progress
+    const progress = ((emp - 1) / (150 - 1)) * 100;
+    document.getElementById('emp-slider').style.setProperty('--progress', progress + '%');
+
+    document.getElementById('emp-display').textContent = emp;
+    document.getElementById('price-total').textContent = Math.round(monthlyPrice).toLocaleString('fr-CA');
+    document.getElementById('launch-monthly').textContent = Math.round(launchMonthly).toLocaleString('fr-CA');
+    document.getElementById('launch-annual').textContent = Math.round(launchAnnual).toLocaleString('fr-CA');
+    document.getElementById('price-per-emp').textContent = perEmpMonth.toFixed(2).replace('.', ',');
+
+    const compEl = document.getElementById('comparison-text');
+    // Compare against Employeur D (bi-weekly only since that's what we have data for)
+    if (currentFreq === 26) {
+      const absDelta = Math.abs(delta);
+      if (delta < -0.5) {
+        compEl.textContent = Math.round(absDelta) + ' % moins cher';
+        compEl.className = 'comparison-value cheaper';
+      } else if (delta < 0) {
+        compEl.textContent = '< 1 % moins cher';
+        compEl.className = 'comparison-value cheaper';
+      } else if (delta < 0.5) {
+        compEl.textContent = 'Prix comparable';
+        compEl.className = 'comparison-value cheaper';
+      } else {
+        compEl.textContent = Math.round(absDelta) + ' % plus cher*';
+        compEl.className = 'comparison-value pricier';
+      }
+      compEl.parentElement.style.display = 'flex';
+    } else {
+      compEl.parentElement.style.display = 'none';
+    }
+  }
+
+  document.getElementById('emp-slider').addEventListener('input', update);
+  update();
+</script>
+
+</body>
+</html>
